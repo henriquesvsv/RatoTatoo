@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+  <!-- Cor da barra superior do navegador no Android -->
+  <meta name="theme-color" content="#000000">
+
+  <!-- Ícone da aba do navegador (PC e Celular) -->
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+
+  <!-- Arquivo que configura o ícone na tela inicial do Android -->
+  <link rel="manifest" href="./manifest.json">
+<title>Ratinho Tattoo</title>
+<style>
+:root{--bg:#f4eef1;--card:#fffafc;--tx:#2b2226;--mu:#85767d;--ac:#d6537f;--bd:#ecd9e1;--ok:#2f855a;--bad:#c53030;--ear:#fbd3df;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1517;--card:#262022;--tx:#f5eaee;--mu:#b3a2a9;--ac:#f27aa3;--bd:#40353a;--ok:#68d391;--bad:#fc8181;--ear:#5a2b3c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1517;--card:#262022;--tx:#f5eaee;--mu:#b3a2a9;--ac:#f27aa3;--bd:#40353a;--ok:#68d391;--bad:#fc8181;--ear:#5a2b3c;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{padding:14px 14px 90px;max-width:560px;margin:0 auto}
+h1{font-size:20px;margin:0 0 10px}h2{font-size:15px;margin:16px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mu{color:var(--mu);font-size:13px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button.s{padding:5px 9px;font-size:13px}
+input,select,textarea{font:inherit;width:100%;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);margin:3px 0 8px}
+label{font-size:12px;color:var(--mu)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;background:none;padding:12px 4px;font-size:12px;color:var(--mu)}
+nav button.on{color:var(--ac);font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal div{padding:8px 0;border-radius:8px;font-size:14px;position:relative}
+.cal .h{font-size:11px;color:var(--mu);padding:2px}
+.cal .d{background:var(--bg)}.cal .sel{background:var(--ac);color:#fff}.cal .tod{outline:1px solid var(--ac)}
+.cal .d i{position:absolute;bottom:2px;left:50%;width:5px;height:5px;margin-left:-2px;border-radius:50%;background:var(--ac)}
+.cal .sel i{background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi b{display:block;font-size:18px}
+.bar{height:10px;background:var(--ac);border-radius:5px;min-width:2px}
+#m{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:9}
+#m>div{background:var(--bg);width:100%;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;background:var(--card);padding:10px;border-radius:10px;border:1px solid var(--bd)}
+button{border-radius:999px}.card{border-radius:20px}
+.hd{position:relative;text-align:center;padding:26px 0 6px;margin-bottom:8px}
+.hd h1{position:relative;z-index:1;margin:0;font-size:22px}.hd p{position:relative;z-index:1;margin:2px 0 0}
+.ear{position:absolute;top:0;width:38px;height:38px;border-radius:50%;background:var(--ac);box-shadow:inset 0 0 0 9px var(--ear)}
+.ear.l{left:calc(50% - 76px)}.ear.r{left:calc(50% + 38px)}
+.kpi{border-left:5px solid #f5c542}
+.cal .d{border-radius:50%}.cal .d i{background:#f5c542}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="m" onclick="if(event.target===this)closeM()"><div id="mc"></div></div>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
+const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fd=s=>s.split('-').reverse().join('/');
+const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+let S=null;try{S=JSON.parse(localStorage.getItem('tt2')||'null')}catch(e){}
+S=S||{products:[
+{id:uid(),name:'Agulha RL 3',cost:2.5},{id:uid(),name:'Agulha RM 7',cost:3.2},{id:uid(),name:'Agulha MG 13',cost:4.5},
+{id:uid(),name:'Cartucho',cost:12},{id:uid(),name:'Tinta preta (dose)',cost:3},{id:uid(),name:'Luvas (par)',cost:1.5},
+{id:uid(),name:'Filme plástico',cost:1},{id:uid(),name:'Vaselina / pomada',cost:1.2},{id:uid(),name:'Tampa de tinta',cost:0.3}],sessions:[],expenses:[]};
+const save=()=>{try{localStorage.setItem('tt2',JSON.stringify(S))}catch(e){}};
+const now=new Date();
+let tab='agenda',cy=now.getFullYear(),cm=now.getMonth(),sel=iso(now),ry=now.getFullYear(),rm=now.getMonth();
+const prod=id=>S.products.find(p=>p.id==id);
+const cost=s=>(s.items||[]).reduce((a,i)=>a+(prod(i.pid)?.cost||0)*i.qty,0);
+const inM=(d,y,m)=>d.startsWith(y+'-'+String(m+1).padStart(2,'0'));
+function openM(h){$('#mc').innerHTML=h;$('#m').style.display='flex'}
+function closeM(){$('#m').style.display='none'}
+function go(t){tab=t;render()}
+function render(){
+ $('#nav').innerHTML=[['agenda','🐭 Agenda'],['fat','🧾 Faturas'],['gastos','🧀 Gastos'],['rel','📊 Relatório']].map(([k,l])=>`<button class="${tab==k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
+ $('#app').innerHTML={agenda:vAgenda,fat:vFat,gastos:vGastos,rel:vRel}[tab]();
+}
+/* AGENDA */
+function vAgenda(){
+ const first=new Date(cy,cm,1).getDay(),days=new Date(cy,cm+1,0).getDate(),today=iso(now);
+ let g=['D','S','T','Q','Q','S','S'].map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat(first);
+ for(let d=1;d<=days;d++){const k=cy+'-'+String(cm+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  g+=`<div class="d ${k==sel?'sel':''} ${k==today?'tod':''}" onclick="sel='${k}';render()">${d}${S.sessions.some(s=>s.date==k)?'<i></i>':''}</div>`}
+ const list=S.sessions.filter(s=>s.date==sel).sort((a,b)=>a.time>b.time?1:-1);
+ const up=S.sessions.filter(s=>s.date>=iso(now)&&s.status!='ok').sort((a,b)=>(a.date+a.time)>(b.date+b.time)?1:-1).slice(0,5);
+ return `<div class="hd"><span class="ear l"></span><span class="ear r"></span><h1>🐭 Ratinho Tattoo</h1><p class="mu">Agenda e contas do estúdio</p></div><div class="card"><div class="row"><button onclick="mv(-1)">‹</button><b>${MES[cm]} ${cy}</b><button onclick="mv(1)">›</button></div><div class="cal" style="margin-top:8px">${g}</div></div>
+ <div class="row"><h2>${fd(sel)}</h2><button class="p s" onclick="openS()">+ Novo agendamento</button></div>
+ ${list.map(sCard).join('')||'<p class="mu">Nenhum agendamento neste dia.</p>'}
+ <h2>Próximos</h2>${up.map(s=>`<div class="card row" onclick="sel='${s.date}';cy=${+s.date.slice(0,4)};cm=${+s.date.slice(5,7)-1};render()"><span>${fd(s.date)} ${s.time} · ${esc(s.client)}</span><span class="mu">${brl(s.price)}</span></div>`).join('')||'<p class="mu">Sem próximos agendamentos.</p>'}`;
+}
+function mv(n){cm+=n;if(cm<0){cm=11;cy--}if(cm>11){cm=0;cy++}render()}
+function sCard(s){const c=cost(s);return `<div class="card"><div class="row"><b>${s.time||'--:--'} · ${esc(s.client)}</b><span class="${s.status=='ok'?'ok':'mu'}">${s.status=='ok'?'Concluído':'Agendado'}</span></div>
+ <div class="mu">${esc(s.desc)}</div><div class="row" style="margin-top:6px"><span>Valor ${brl(s.price)}</span><span class="mu">Custo ${brl(c)} · Lucro ${brl(s.price-c)}</span></div>
+ <div class="row" style="margin-top:8px;justify-content:flex-start;flex-wrap:wrap"><button class="s" onclick="openS('${s.id}')">Editar</button><button class="s" onclick="toggle('${s.id}')">${s.status=='ok'?'Reabrir':'Concluir'}</button>${s.status=='ok'?`<button class="s" onclick="inv('${s.id}')">Fatura</button>`:''}<button class="s bad" onclick="delS('${s.id}')">Excluir</button></div></div>`}
+function toggle(id){const s=S.sessions.find(x=>x.id==id);s.status=s.status=='ok'?'ag':'ok';save();render()}
+function delS(id){if(confirm('Excluir este agendamento?')){S.sessions=S.sessions.filter(x=>x.id!=id);save();render()}}
+function openS(id){
+ const s=S.sessions.find(x=>x.id==id)||{date:sel,time:'14:00',client:'',desc:'',price:0,items:[],status:'ag'};
+ const q=pid=>(s.items.find(i=>i.pid==pid)||{}).qty||0;
+ openM(`<h1>${id?'Editar':'Novo'} agendamento</h1>
+ <label>Cliente</label><input id="fc" value="${esc(s.client)}">
+ <div class="grid"><div><label>Data</label><input id="fd" type="date" value="${s.date}"></div><div><label>Hora</label><input id="ft" type="time" value="${s.time}"></div></div>
+ <label>Tatuagem / descrição</label><input id="fx" value="${esc(s.desc)}">
+ <label>Valor cobrado (R$)</label><input id="fp" type="number" inputmode="decimal" step="0.01" value="${s.price}" oninput="calc()">
+ <h2>Materiais usados (quantidade)</h2>
+ ${S.products.map(p=>`<div class="row"><span>${esc(p.name)} <span class="mu">${brl(p.cost)}</span></span><input style="width:80px" type="number" min="0" step="1" inputmode="numeric" data-p="${p.id}" value="${q(p.id)}" oninput="calc()"></div>`).join('')}
+ <div class="card" id="est"></div>
+ <div class="row"><button onclick="closeM()">Cancelar</button><button class="p" onclick="saveS('${id||''}')">Salvar</button></div>`);calc()}
+function readItems(){return [...document.querySelectorAll('[data-p]')].map(i=>({pid:i.dataset.p,qty:+i.value||0})).filter(i=>i.qty>0)}
+function calc(){const c=readItems().reduce((a,i)=>a+prod(i.pid).cost*i.qty,0),p=+$('#fp').value||0;
+ $('#est').innerHTML=`<div class="row"><span>Gasto estimado com materiais</span><b>${brl(c)}</b></div><div class="row"><span>Lucro estimado</span><b class="${p-c<0?'bad':'ok'}">${brl(p-c)}</b></div>`}
+function saveS(id){const o={id:id||uid(),client:$('#fc').value.trim()||'Sem nome',date:$('#fd').value,time:$('#ft').value,desc:$('#fx').value,price:+$('#fp').value||0,items:readItems(),status:'ag'};
+ if(!o.date)return alert('Informe a data');
+ const i=S.sessions.findIndex(x=>x.id==id);if(i>=0){o.status=S.sessions[i].status;o.paid=S.sessions[i].paid;S.sessions[i]=o}else S.sessions.push(o);
+ sel=o.date;cy=+o.date.slice(0,4);cm=+o.date.slice(5,7)-1;save();closeM();render()}
+/* FATURAS */
+function done(){return S.sessions.filter(s=>s.status=='ok').sort((a,b)=>a.date>b.date?1:-1)}
+function vFat(){const l=done();return `<h1>Faturas</h1><p class="mu">Geradas a partir dos agendamentos concluídos.</p>`+
+ l.slice().reverse().map(s=>{const n=l.indexOf(s)+1;return `<div class="card"><div class="row"><b>Fatura Nº ${String(n).padStart(4,'0')}</b><span class="${s.paid?'ok':'bad'}">${s.paid?'Paga':'Em aberto'}</span></div><div class="mu">${esc(s.client)} · ${fd(s.date)}</div><div class="row" style="margin-top:6px"><b>${brl(s.price)}</b><span><button class="s" onclick="payT('${s.id}')">${s.paid?'Marcar em aberto':'Marcar paga'}</button> <button class="s p" onclick="inv('${s.id}')">Ver</button></span></div></div>`}).join('')||'<p class="mu">Nenhuma fatura ainda. Conclua um agendamento para gerar.</p>'}
+function payT(id){const s=S.sessions.find(x=>x.id==id);s.paid=!s.paid;save();render()}
+function invText(s){const n=done().findIndex(x=>x.id==s.id)+1;return `FATURA Nº ${String(n).padStart(4,'0')}\nData: ${fd(s.date)}\nCliente: ${s.client}\nServiço: ${s.desc||'Tatuagem'}\nValor total: ${brl(s.price)}\nSituação: ${s.paid?'PAGA':'EM ABERTO'}\n\nObrigado pela confiança!`}
+function inv(id){const s=S.sessions.find(x=>x.id==id);openM(`<h1>Fatura</h1><pre>${esc(invText(s))}</pre><div class="row"><button onclick="closeM()">Fechar</button><button class="p" onclick="cp('${id}')">Copiar texto</button></div>`)}
+function cp(id){try{navigator.clipboard.writeText(invText(S.sessions.find(x=>x.id==id)));alert('Copiado! Cole no WhatsApp.')}catch(e){alert('Selecione e copie o texto manualmente.')}}
+/* GASTOS */
+function vGastos(){const ex=S.expenses.slice().sort((a,b)=>a.date<b.date?1:-1),ts=S.sessions.slice().sort((a,b)=>a.date<b.date?1:-1);return `<h1>🧀 Gastos</h1>
+ <div class="row"><h2>Custo de cada tatuagem</h2><button class="p s" onclick="openSim()">🧮 Simular</button></div>
+ ${ts.map(s=>{const c=cost(s);return `<div class="card"><div class="row"><b>${esc(s.client)} · ${fd(s.date)}</b><b>${brl(c)}</b></div><div class="mu">${(s.items||[]).map(i=>`${i.qty}× ${esc(prod(i.pid)?.name||'?')} (${brl((prod(i.pid)?.cost||0)*i.qty)})`).join(' · ')||'Nenhum material lançado'}</div><div class="row" style="margin-top:4px"><span class="mu">Cobrado ${brl(s.price)}</span><span class="${s.price-c<0?'bad':'ok'}">Lucro ${brl(s.price-c)}</span></div><button class="s" style="margin-top:6px" onclick="openS('${s.id}')">Ajustar materiais</button></div>`}).join('')||'<p class="mu">Crie um agendamento e lance as agulhas e materiais para ver o custo de cada tatuagem.</p>'}
+ <div class="row"><h2>Produtos e preços</h2><button class="p s" onclick="openP()">+ Produto</button></div>
+ ${S.products.map(p=>`<div class="card row" onclick="openP('${p.id}')"><span>${esc(p.name)}</span><b>${brl(p.cost)}</b></div>`).join('')}
+ <div class="row"><h2>Outras despesas</h2><button class="p s" onclick="openE()">+ Despesa</button></div>
+ ${ex.map(e=>`<div class="card row"><span>${fd(e.date)} · ${esc(e.desc)}</span><span><b>${brl(e.value)}</b> <button class="s bad" onclick="delE('${e.id}')">✕</button></span></div>`).join('')||'<p class="mu">Aluguel, luz, compra de estoque, etc.</p>'}`}
+function openSim(){openM(`<h1>🧮 Simular custo</h1><p class="mu">Escolha as quantidades e veja quanto vai gastar antes de agendar.</p>
+ ${S.products.map(p=>`<div class="row"><span>${esc(p.name)} <span class="mu">${brl(p.cost)}</span></span><input style="width:80px" type="number" min="0" step="1" inputmode="numeric" data-p="${p.id}" value="0" oninput="calc()"></div>`).join('')}
+ <label>Valor que pretende cobrar (R$)</label><input id="fp" type="number" inputmode="decimal" step="0.01" value="0" oninput="calc()"><div class="card" id="est"></div><button class="p" onclick="closeM()">Fechar</button>`);calc()}
+function openP(id){const p=prod(id)||{name:'',cost:''};openM(`<h1>${id?'Editar':'Novo'} produto</h1><label>Nome</label><input id="pn" value="${esc(p.name)}"><label>Custo por unidade (R$)</label><input id="pc" type="number" step="0.01" inputmode="decimal" value="${p.cost}">
+ <div class="row"><button onclick="closeM()">Cancelar</button>${id?`<button class="bad" onclick="delP('${id}')">Excluir</button>`:''}<button class="p" onclick="saveP('${id||''}')">Salvar</button></div>`)}
+function saveP(id){const o={id:id||uid(),name:$('#pn').value.trim(),cost:+$('#pc').value||0};if(!o.name)return;const i=S.products.findIndex(x=>x.id==id);i>=0?S.products[i]=o:S.products.push(o);save();closeM();render()}
+function delP(id){S.products=S.products.filter(x=>x.id!=id);save();closeM();render()}
+function openE(){openM(`<h1>Nova despesa</h1><label>Descrição</label><input id="en"><label>Valor (R$)</label><input id="ev" type="number" step="0.01" inputmode="decimal"><label>Data</label><input id="ed" type="date" value="${iso(now)}">
+ <div class="row"><button onclick="closeM()">Cancelar</button><button class="p" onclick="saveE()">Salvar</button></div>`)}
+function saveE(){const v=+$('#ev').value;if(!v)return;S.expenses.push({id:uid(),desc:$('#en').value||'Despesa',value:v,date:$('#ed').value});save();closeM();render()}
+function delE(id){S.expenses=S.expenses.filter(x=>x.id!=id);save();render()}
+/* RELATÓRIO */
+function stats(y,m){const ss=S.sessions.filter(s=>inM(s.date,y,m));const d=ss.filter(s=>s.status=='ok');
+ const rev=d.reduce((a,s)=>a+s.price,0),pc=d.reduce((a,s)=>a+cost(s),0),ex=S.expenses.filter(e=>inM(e.date,y,m)).reduce((a,e)=>a+e.value,0);
+ return{rev,pc,ex,net:rev-pc-ex,n:d.length,fut:ss.filter(s=>s.status!='ok').reduce((a,s)=>a+s.price,0),open:d.filter(s=>!s.paid).reduce((a,s)=>a+s.price,0)}}
+function vRel(){const r=stats(ry,rm);let h=[];for(let i=5;i>=0;i--){const d=new Date(ry,rm-i,1);h.push([MES[d.getMonth()].slice(0,3),stats(d.getFullYear(),d.getMonth()).rev])}
+ const mx=Math.max(1,...h.map(x=>x[1]));
+ return `<h1>Relatório</h1><div class="card row"><button onclick="rmv(-1)">‹</button><b>${MES[rm]} ${ry}</b><button onclick="rmv(1)">›</button></div>
+ <div class="grid"><div class="card kpi"><span class="mu">Faturamento</span><b>${brl(r.rev)}</b></div><div class="card kpi"><span class="mu">Tatuagens feitas</span><b>${r.n}</b></div>
+ <div class="card kpi"><span class="mu">Gasto com produtos</span><b>${brl(r.pc)}</b></div><div class="card kpi"><span class="mu">Outras despesas</span><b>${brl(r.ex)}</b></div>
+ <div class="card kpi"><span class="mu">Lucro líquido</span><b class="${r.net<0?'bad':'ok'}">${brl(r.net)}</b></div><div class="card kpi"><span class="mu">A receber (em aberto)</span><b>${brl(r.open)}</b></div></div>
+ <div class="card row"><span>Previsto (agendados no mês)</span><b>${brl(r.fut)}</b></div>
+ <h2>Faturamento — últimos 6 meses</h2><div class="card">${h.map(([l,v])=>`<div class="row" style="margin:6px 0"><span class="mu" style="width:34px">${l}</span><div style="flex:1"><div class="bar" style="width:${v/mx*100}%"></div></div><span style="width:90px;text-align:right">${brl(v)}</span></div>`).join('')}</div>
+ <button onclick="if(confirm('Apagar TODOS os dados?')){localStorage.removeItem('tt2');location.reload()}" class="s bad">Apagar todos os dados</button>`}
+function rmv(n){rm+=n;if(rm<0){rm=11;ry--}if(rm>11){rm=0;ry++}render()}
+render();
+</script>
+</body>
+</html>
