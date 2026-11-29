@@ -1,6 +1,6 @@
 {
   "name": "Ratinho Tattoo",
-  "short_name": "Nome Curto",
+  "short_name": "Ratinho Tattoo",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
